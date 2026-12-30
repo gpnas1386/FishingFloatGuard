@@ -146,15 +146,15 @@ extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
         }
         guard let observation = lastObservation else { return }
 
-        let request = VNTrackObjectRequest(anchor: observation)
+        let request = VNTrackObjectRequest(detectedObjectObservation: observation)
         request.trackingLevel = .accurate
         let handler = VNSequenceRequestHandler()
         do {
-            try handler.perform([request], on: pixelBuffer, orientation: .portrait)
+            try handler.perform([request], on: pixelBuffer, orientation: .up)
             if let result = request.results?.first as? VNRectangleObservation,
                result.confidence > 0.25 {
                 lastObservation = result
-                let screenY = 1.0 - Double(result.midY)
+                let screenY = 1.0 - Double(result.boundingBox.midY)
                 DispatchQueue.main.async { [weak self] in
                     self?.onTrackUpdate?(screenY, result.boundingBox)
                 }
